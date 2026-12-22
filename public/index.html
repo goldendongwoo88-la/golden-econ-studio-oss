@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>골든 이코노미 스튜디오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0a0d14;--panel:#121826;--panel2:#182136;--line:#28324a;--accent:#4db8ff;--gold:#ffd24d;--green:#2ee56f;--red:#ff4757;--dim:#93a0b8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:#e8edf5;font-family:'Galmuri11','Malgun Gothic',monospace;font-size:14px;line-height:1.65;image-rendering:pixelated}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#000;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:50}
+.logo{color:var(--accent);font-size:17px}.logo .dia{color:var(--gold)}
+.enginebadge{font-size:11px;padding:3px 8px;border:2px solid var(--line);color:var(--dim);background:var(--panel)}
+.enginebadge.llm{border-color:var(--green);color:var(--green)}
+.topbtns{margin-left:auto;display:flex;gap:8px}
+.pixelbtn{background:var(--panel);color:#e8edf5;border:2px solid var(--line);border-bottom-width:4px;padding:6px 12px;font-size:13px}
+.pixelbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pixelbtn:active{border-bottom-width:2px;transform:translateY(2px)}
+.pixelbtn.primary{background:var(--accent);color:#04203a;border-color:#1a6aa8}
+.pixelbtn.gold{background:var(--gold);color:#000;border-color:#b8930a}
+.pixelbtn.small{font-size:11px;padding:3px 8px}
+.pixelbtn:disabled{opacity:.4;cursor:not-allowed}
+.wizard{padding:12px 16px 40px;max-width:1150px;margin:0 auto}
+.navrow{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.costnote{font-size:11px;color:var(--dim);margin-left:auto;align-self:center}
+.status{font-size:12px;color:var(--accent);min-height:20px;margin-bottom:8px}
+.status.err{color:var(--red)}
+.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes dots{25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.step{display:none}.step.on{display:block}
+.panel{background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 #000;margin-bottom:14px}
+.ptitle{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--gold);background:#000;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.ptitle .sub{color:var(--dim);font-size:11px}.ptitle .right{margin-left:auto;display:flex;gap:6px}
+.pbody{padding:12px}
+.formrow{margin-bottom:10px}
+.formrow label{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
+.formrow input,.formrow select,.formrow textarea{width:100%;padding:8px 10px;background:var(--panel2);border:2px solid var(--line);color:#e8edf5;font-size:13px}
+.formrow textarea{min-height:70px;line-height:1.7;resize:vertical}
+.formhint{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.5}
+.brief{font-size:11.5px;color:var(--dim);background:#0d1119;border:1px dashed var(--line);padding:8px;max-height:170px;overflow-y:auto;white-space:pre-wrap;margin-bottom:10px}
+.topiccard{background:var(--panel2);border:2px solid var(--line);padding:10px;margin-bottom:8px;cursor:pointer}
+.topiccard:hover{border-color:var(--accent)}
+.topiccard.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.topiccard .tt{font-size:14px;margin-bottom:4px}
+.topiccard .meta{font-size:11px;color:var(--dim)}
+.scenerow{background:var(--panel2);border:2px solid var(--line);padding:10px;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap}
+.scenerow .num{color:var(--gold);font-size:12px;flex:0 0 100%}
+.scenerow textarea{flex:1.6;min-width:280px;background:#0d1119;border:1px solid var(--line);color:#e8edf5;padding:8px;font-size:13px;font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.7;min-height:90px}
+.scenerow .vz{flex:1;min-width:220px;font-size:11px;color:var(--dim)}
+.scenerow canvas{width:100%;border:2px solid #000;background:#111;display:block;margin-top:4px}
+.progressbar{height:22px;background:#000;border:2px solid var(--line);position:relative;margin-bottom:8px}
+.progressbar .fill{height:100%;background:var(--accent);transition:width .4s}
+.progressbar .plabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;text-shadow:1px 1px 0 #000}
+.rissue{border-left:3px solid;padding:5px 8px;margin:5px 0;background:var(--panel2);font-size:12px}
+.rissue.high{border-color:var(--red)}.rissue.mid{border-color:var(--gold)}
+.outbox{background:#0d1119;border:2px solid var(--line);padding:10px;font-size:12.5px;margin-bottom:8px;white-space:pre-wrap;word-break:break-all}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:3px solid var(--accent);width:100%;max-width:560px}
+.mhead{display:flex;align-items:center;padding:10px 14px;background:#000;color:var(--accent);font-size:15px}
+.mhead .x{margin-left:auto}.mbody{padding:14px}
+.disclaimer{font-size:11px;color:var(--dim);text-align:center;padding:12px 16px 20px;line-height:1.6}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--line)}::-webkit-scrollbar-track{background:#000}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="dia">◆</span> GOLDEN ECONOMY STUDIO <span class="dia">◆</span></div>
+  <div id="engineBadge" class="enginebadge">확인 중…</div>
+  <div class="topbtns"><button class="pixelbtn" id="btnSettings">⚙ 설정</button></div>
+</div>
+
+<div class="wizard">
+  <div class="navrow" id="stepNav"></div>
+  <div class="status" id="status"></div>
+
+  <!-- ① 주제 -->
+  <div class="step on" id="step1">
+    <div class="panel">
+      <div class="ptitle">① 오늘의 소재 <span class="sub">실시간 시장 데이터에서 주제를 찾습니다</span>
+        <div class="right">
+          <button class="pixelbtn small" id="btnBrief">🔄 브리핑 갱신</button>
+          <button class="pixelbtn small gold" id="btnDaily">📺 오늘 시황 브리핑 (매일 템플릿)</button>
+          <button class="pixelbtn small primary" id="btnTopics">✨ AI 주제 추천</button>
+        </div>
+      </div>
+      <div class="pbody">
+        <div class="brief" id="briefBox">시장 브리핑을 불러오는 중…</div>
+        <div id="topicList"></div>
+        <div class="formrow"><label>또는 주제 직접 입력</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="manualTopic" placeholder="예: 엔비디아 실적 발표가 코스피 반도체에 미치는 영향" style="flex:1;min-width:240px">
+            <select id="manualLane" style="padding:6px;background:var(--panel2);border:2px solid var(--line);color:#e8edf5"></select>
+            <button class="pixelbtn" id="btnManual">이 주제로 →</button>
+          </div>
+        </div>
+        <div class="formrow"><label>📚 에버그린 개념 사전 (검색 최상위 "쉽게 설명" 공식 — 몇 년을 가는 영상)</label>
+          <div style="display:flex;gap:8px">
+            <input id="egConcept" placeholder="개념 하나만: 예) 공매도, PER, 채권, 환율" style="flex:1">
+            <button class="pixelbtn gold" id="btnEvergreen">📚 개념 해설 만들기 →</button>
+          </div>
+        </div>
+        <div class="formrow" style="max-width:220px"><label>영상 길이(분)</label><input id="inMinutes" type="number" value="10" min="5" max="16"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 대본 -->
+  <div class="step" id="step2">
+    <div class="panel">
+      <div class="ptitle">② 대본 <span class="sub" id="topicSub"></span>
+        <div class="right"><button class="pixelbtn small primary" id="btnScript">✍ 대본 작성 (1~3분)</button></div>
+      </div>
+      <div class="pbody">
+        <div class="formrow"><label>제목 후보 (실측 문법 10종 — 클릭하면 아래 제목에 들어갑니다)</label>
+          <div id="titleCandidates" class="formhint">대본을 만들면 여기 후보 10개가 나옵니다.</div>
+        </div>
+        <div class="formrow"><label>영상 제목</label><input id="vTitle"></div>
+        <div id="retentionOut"></div>
+        <div id="legalOut"></div>
+        <div id="sceneList"></div>
+        <button class="pixelbtn primary" id="btnToSlides" style="display:none">③ 슬라이드 생성으로 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 슬라이드+렌더 -->
+  <div class="step" id="step3">
+    <div class="panel">
+      <div class="ptitle">③ 슬라이드 & 렌더 <span class="sub">슬라이드는 자동 생성 · 렌더는 PC에서 (장면당 10~30초)</span>
+        <div class="right">
+          <button class="pixelbtn small" id="btnSlides">🖼 슬라이드 다시 생성</button>
+          <button class="pixelbtn small primary" id="btnRender">🎬 영상 렌더 시작</button>
+        </div>
+      </div>
+      <div class="pbody">
+        <div class="progressbar"><div class="fill" id="rFill" style="width:0%"></div><div class="plabel" id="rLabel">대기 중</div></div>
+        <div id="slidePreview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 업로드 -->
+  <div class="step" id="step4">
+    <div class="panel">
+      <div class="ptitle">🖼 썸네일 메이커 <span class="sub">클릭률(CTR)이 조회수의 절반 — 1280×720</span>
+        <div class="right">
+          <button class="pixelbtn small tstyle primary" data-tstyle="impact">임팩트</button>
+          <button class="pixelbtn small tstyle" data-tstyle="data">데이터</button>
+          <button class="pixelbtn small tstyle" data-tstyle="warn">경고</button>
+          <button class="pixelbtn small gold" id="btnThumbSave">⬇ PNG 저장</button>
+        </div>
+      </div>
+      <div class="pbody">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:250px">
+            <div class="formrow"><label>첫 줄 (크게, 3~9자 권장)</label><input id="thLine1" maxlength="14"></div>
+            <div class="formrow"><label>둘째 줄</label><input id="thLine2" maxlength="16"></div>
+            <div class="formrow"><label>강조 (숫자·짧은 단어)</label><input id="thAccent" maxlength="10" placeholder="예: -3.6%"></div>
+            <button class="pixelbtn small" id="btnThumbFromTitle">제목에서 문구 가져오기</button>
+            <div class="formhint">업로드 화면의 <b>[미리보기 이미지(썸네일)]</b>에 저장한 PNG를 올리세요. 폰에서도 읽히려면 글자 수를 줄이는 게 핵심입니다.</div>
+          </div>
+          <div style="flex:1.5;min-width:320px"><canvas id="thumbCanvas" style="width:100%;border:2px solid #000;background:#111;display:block"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">④ 업로드 패키지 <span class="sub">영상은 PC의 output 폴더에 저장됩니다</span></div>
+      <div class="pbody">
+        <div class="outbox" id="resultBox">렌더가 끝나면 여기 나옵니다.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="pixelbtn gold" id="btnOpenFolder">📁 영상 폴더 열기</button>
+          <button class="pixelbtn" id="btnCopyMeta">📋 제목+설명 복사</button>
+          <button class="pixelbtn primary" id="btnOpenStudio">▶ 유튜브 스튜디오 열기</button>
+        </div>
+        <div class="outbox" id="outputsList" style="margin-bottom:10px">지난 결과물 불러오는 중…</div>
+        <div class="formhint">
+          업로드 순서: ① 폴더에서 mp4 확인 → ② 유튜브 스튜디오 [만들기→동영상 업로드]에 드래그 → ③ 제목·설명 붙여넣기 → ④ 썸네일 PNG 업로드 → ⑤ (선택) 자막 탭에 .srt 업로드 → ⑥ 공개 설정.<br>
+          ※ 자막 번인을 켰다면 영상에 이미 자막이 박혀 있고, .srt는 유튜브 CC(검색 노출용)입니다.<br>
+          <b>완전 자동 업로드를 뺀 이유</b>: 유튜브 API 업로드는 구글 심사(audit)를 받지 않은 개인 앱이면 영상이 <b>강제 비공개로 잠깁니다</b>(2026년 7월 구글 문서 기준으로도 유지 확인). 그래서 지금은 "렌더 전자동 + 업로드 반자동"이 가장 빠릅니다. 채널이 자리 잡으면 <b>docs\유튜브-자동화-수익화-로드맵.md</b> 절차대로 API 심사를 신청해 완전 자동으로 바꿀 수 있습니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">💰 수익화 데스크 <span class="sub">YPP 트래커 + 업로드 장부 — 데이터가 쌓여야 전략이 나옵니다</span></div>
+      <div class="pbody">
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <div style="flex:1;min-width:290px">
+            <b style="color:var(--gold);font-size:13px">📈 수익화(YPP) 진행 트래커</b>
+            <div class="formhint" style="margin:4px 0 8px">유튜브 스튜디오 → [분석]의 숫자를 일주일에 한 번 적으세요. 페이스는 코드가 계산합니다.</div>
+            <div style="display:flex;gap:6px;margin-bottom:6px">
+              <div style="flex:1"><label style="font-size:11px;color:var(--dim)">구독자</label><input id="ypSubs" type="number" min="0" style="width:100%;padding:6px;background:var(--panel2);border:2px solid var(--line);color:#e8edf5"></div>
+              <div style="flex:1"><label style="font-size:11px;color:var(--dim)">12개월 시청(시간)</label><input id="ypHours" type="number" min="0" style="width:100%;padding:6px;background:var(--panel2);border:2px solid var(--line);color:#e8edf5"></div>
+              <div style="flex:1"><label style="font-size:11px;color:var(--dim)">90일 쇼츠 조회</label><input id="ypShorts" type="number" min="0" style="width:100%;padding:6px;background:var(--panel2);border:2px solid var(--line);color:#e8edf5"></div>
+            </div>
+            <button class="pixelbtn small primary" id="btnYppSave">📌 오늘 수치 기록</button>
+            <div id="yppOut" style="margin-top:8px;font-size:12px;line-height:1.7"></div>
+          </div>
+          <div style="flex:1.4;min-width:320px">
+            <b style="color:var(--gold);font-size:13px">📒 업로드 장부</b>
+            <div class="formhint" style="margin:4px 0 8px">렌더하면 자동 기록됩니다. 올린 뒤 2~3일 지나 조회수를 넣으면 <b>어떤 제목 유형이 먹히는지</b> 통계가 나옵니다.</div>
+            <div id="uploadStats" style="font-size:12px;margin-bottom:6px"></div>
+            <div id="uploadList" style="font-size:12px;max-height:300px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modalbox">
+    <div class="mhead">⚙ 설정 <button class="pixelbtn x" onclick="document.getElementById('settingsModal').classList.remove('open')">✕ 닫기</button></div>
+    <div class="mbody">
+      <div class="formrow"><label>Anthropic API 키</label><input id="setKey" type="password" placeholder="sk-ant-..."><div class="formhint" id="keyState"></div></div>
+      <div class="formrow"><label>AI 모델</label><select id="setModel"></select></div>
+      <div class="formrow"><label>목소리 (무료 엣지 TTS)</label><select id="setVoice"></select></div>
+      <div class="formrow"><label>말 속도</label>
+        <select id="setRate"><option value="-10%">느리게(-10%)</option><option value="+0%">보통</option><option value="+10%">빠르게(+10%)</option><option value="+20%">더 빠르게(+20%)</option></select></div>
+      <div class="formrow"><label>채널 이름 (슬라이드 워터마크)</label><input id="setChannel"></div>
+      <div class="formrow"><label>내레이션 톤</label>
+        <select id="setTone">
+          <option value="friend">반말 해설체 — "~야, ~볼게" (실측 유지율 스타일, 권장)</option>
+          <option value="anchor">뉴스 존댓말 — "~인데요, ~합니다"</option>
+        </select></div>
+      <div class="formrow"><label>영상 품질 옵션</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><input type="checkbox" id="setMotion" style="width:auto"> 슬라이드 모션 (켄번즈 줌 — 화면이 천천히 움직임)</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><input type="checkbox" id="setBurnSubs" style="width:auto"> 자막을 영상에 굽기 (무음 시청 이탈 방지)</label>
+      </div>
+      <div class="formrow"><label>배경음악 (BGM)</label><select id="setBgm"></select>
+        <div class="formhint">폴더 <b>golden-econ-studio\assets\bgm</b>에 mp3를 넣으면 목록에 나옵니다.<br>
+        무료 음원: <b>studio.youtube.com</b> → 왼쪽 메뉴 맨 아래 <b>[오디오 보관함]</b> → 곡 [다운로드] → 그 파일을 위 폴더에 복사 → 이 창 다시 열기.</div></div>
+      <div class="formrow"><label>BGM 볼륨</label>
+        <select id="setBgmVol"><option value="0.05">아주 작게</option><option value="0.08">작게 (권장)</option><option value="0.12">보통</option></select></div>
+      <div class="formrow"><label>💵 하루 AI 예산 (달러) — 초과하면 호출이 자동 차단됩니다</label>
+        <input id="setBudget" type="number" min="0.1" step="0.1">
+        <div class="formhint" id="spendState"></div></div>
+      <button class="pixelbtn primary" id="btnSaveSettings" style="width:100%">저장</button>
+      <div class="formhint" id="settingsMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  생성 영상은 정보 제공 목적이며 투자 자문이 아닙니다(엔딩 고지 자동 포함). 시세·수치는 무료 공개 데이터 기준으로 지연·오차가 있을 수 있습니다.<br>
+  수익화(애드센스)는 유튜브 파트너 프로그램 요건(구독·시청시간)을 채워야 하며 본 도구는 수익을 보장하지 않습니다.
+</div>
+
+<script src="slides.js"></script>
+<script src="thumb.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
